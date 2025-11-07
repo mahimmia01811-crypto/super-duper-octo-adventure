@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Shop - বাংলাদেশের সেরা অনলাইন শপিং প্ল্যাটফর্ম</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-storage-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-analytics-compat.js"></script>
+    <script src="firebase-config.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-top">
+            <div class="container">
+                <div class="header-top-content">
+                    <span><i class="fas fa-phone"></i> +880 1234-567890</span>
+                    <span><i class="fas fa-envelope"></i> info@hrshop.com</span>
+                    <span><i class="fas fa-truck"></i> ফ্রি ডেলিভারি ৳৫০০+ অর্ডারে</span>
+                </div>
+            </div>
+        </div>
+        <div class="header-main">
+            <div class="container">
+                <div class="header-content">
+                    <a href="#" class="logo">
+                        <i class="fas fa-store"></i>
+                        HR Shop
+                    </a>
+                    <div class="search-bar">
+                        <input type="text" id="searchInput" placeholder="পণ্য খুঁজুন...">
+                        <button onclick="searchProducts()"><i class="fas fa-search"></i></button>
+                    </div>
+                    <div class="header-actions">
+                        <div class="header-action" onclick="openAuthModal()">
+                            <i class="fas fa-user" id="userIcon"></i>
+                            <span id="userText">লগইন</span>
+                        </div>
+                        <div class="header-action" onclick="toggleWishlist()">
+                            <i class="fas fa-heart"></i>
+                            <span>পছন্দ</span>
+                            <span class="wishlist-count" id="wishlistCount">0</span>
+                        </div>
+                        <div class="header-action" onclick="toggleCart()">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>কার্ট</span>
+                            <span class="cart-count" id="cartCount">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="container">
+            <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link">হোম</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">পুরুষদের <i class="fas fa-chevron-down"></i></a>
+                    <div class="dropdown">
+                        <a href="#" class="dropdown-item" onclick="filterByCategory('fashion')">শার্ট</a>
+                        <a href="#" class="dropdown-item" onclick="filterByCategory('fashion')">প্যান্ট</a>
+                        <a href="#" class="dropdown-item" onclick="filterByCategory('fashion')">টি-শার্ট</a>
+                        <a href="#" class="dropdown-item" onclick="filterByCategory('fashion')">জিন্স</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">নারীদের <i class="fas fa-chevron-down"></i></a>
+                    <div class="dropdown">
+                        <a href="#" class="dropdown-item" onclick="filterByCategory('fashion')">শাড়ি</a>
+                        <a href="#" class="dropdown-item" onclick="filterByCategory('fashion')">সালোয়ার কামিজ</a>
+                        <a href="#" class="dropdown-item" onclick="filterByCategory('fashion')">টপস</a>
+                        <a href="#" class="dropdown-item" onclick="filterByCategory('fashion')">ড্রেস</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">ইলেকট্রনিক্স <i class="fas fa-chevron-down"></i></a>
+                    <div class="dropdown">
+                        <a href="#" class="dropdown-item" onclick="filterByCategory('electronics')">মোবাইল</a>
+                        <a href="#" class="dropdown-item" onclick="filterByCategory('electronics')">ল্যাপটপ</a>
+                        <a href="#" class="dropdown-item" onclick="filterByCategory('electronics')">ট্যাব</a>
+                        <a href="#" class="dropdown-item" onclick="filterByCategory('electronics')">এক্সেসরিজ</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" onclick="filterByCategory('home')">হোম ও লিভিং</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">অফার</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">যোগাযোগ</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>HR Shop - বাংলাদেশের সেরা অনলাইন শপ</h1>
+            <p>সেরা পণ্য সংগ্রহ করুন সবচেয়ে সাশ্রয়ী মূল্যে</p>
+            <a href="#products" class="btn">এখনই কিনুন</a>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="categories">
+        <div class="container">
+            <h2 class="section-title">ক্যাটাগরি সমূহ</h2>
+            <div class="category-grid">
+                <div class="category-card" onclick="filterByCategory('fashion')">
+                    <i class="fas fa-tshirt"></i>
+                    <h3>ফ্যাশন</h3>
+                    <p>২৫০+ পণ্য</p>
+                </div>
+                <div class="category-card" onclick="filterByCategory('electronics')">
+                    <i class="fas fa-laptop"></i>
+                    <h3>ইলেকট্রনিক্স</h3>
+                    <p>১৮০+ পণ্য</p>
+                </div>
+                <div class="category-card" onclick="filterByCategory('home')">
+                    <i class="fas fa-home"></i>
+                    <h3>হোম</h3>
+                    <p>১২০+ পণ্য</p>
+                </div>
+                <div class="category-card" onclick="filterByCategory('beauty')">
+                    <i class="fas fa-spa"></i>
+                    <h3>বিউটি</h3>
+                    <p>৯৫+ পণ্য</p>
+                </div>
+                <div class="category-card" onclick="filterByCategory('sports')">
+                    <i class="fas fa-football-ball"></i>
+                    <h3>স্পোর্টস</h3>
+                    <p>৮০+ পণ্য</p>
+                </div>
+                <div class="category-card" onclick="filterByCategory('books')">
+                    <i class="fas fa-book"></i>
+                    <h3>বই</h3>
+                    <p>২০০+ পণ্য</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products -->
+    <section class="products" id="products">
+        <div class="container">
+            <h2 class="section-title">জনপ্রিয় পণ্য</h2>
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <select class="filter-select" onchange="sortProducts(this.value)">
+                        <option value="default">সাজান</option>
+                        <option value="price-low">কম দামে</option>
+                        <option value="price-high">বেশি দামে</option>
+                        <option value="name">নাম অনুযায়ী</option>
+                        <option value="rating">রেটিং অনুযায়ী</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <select class="filter-select" onchange="filterByCategory(this.value)">
+                        <option value="all">সব ক্যাটাগরি</option>
+                        <option value="fashion">ফ্যাশন</option>
+                        <option value="electronics">ইলেকট্রনিক্স</option>
+                        <option value="home">হোম</option>
+                        <option value="beauty">বিউটি</option>
+                        <option value="sports">স্পোর্টস</option>
+                    </select>
+                </div>
+            </div>
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>পণ্য লোড হচ্ছে...</p>
+            </div>
+            <div class="product-grid" id="productGrid">
+                <!-- Products will be dynamically loaded here -->
+            </div>
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <i class="fas fa-box-open"></i>
+                <h3>কোনো পণ্য পাওয়া যায়নি</h3>
+                <p>অন্য ক্যাটাগরি দেখার চেষ্টা করুন</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">আমাদের সেবা</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <i class="fas fa-shipping-fast"></i>
+                    <h3>দ্রুত ডেলিভারি</h3>
+                    <p>২৪ ঘন্টার মধ্যে ডেলিভারি</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>নিরাপদ পেমেন্ট</h3>
+                    <p>১০০% সিকিউর পেমেন্ট</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-undo"></i>
+                    <h3>সহজ রিটার্ন</h3>
+                    <p>৭ দিনের রিটার্ন পলিসি</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-headset"></i>
+                    <h3>২৪/৭ সাপোর্ট</h3>
+                    <p>সার্বক্ষণিক কাস্টমার সাপোর্ট</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="newsletter">
+        <div class="container">
+            <h2>নিউজলেটার সাবস্ক্রাইব করুন</h2>
+            <p>সর্বশেষ অফার এবং ডিসকাউন্ট পেতে সাইন আপ করুন</p>
+            <form class="newsletter-form" onsubmit="subscribeNewsletter(event)">
+                <input type="email" placeholder="আপনার ইমেইল লিখুন" required>
+                <button type="submit" class="btn">সাবস্ক্রাইব</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>HR Shop</h3>
+                    <p>বাংলাদেশের অন্যতম বৃহত্তম অনলাইন শপিং প্ল্যাটফর্ম। আমরা আপনাকে সেরা পণ্য সরবরাহ করতে প্রতিশ্রুতিবদ্ধ।</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>দ্রুত লিংক</h3>
+                    <ul>
+                        <li><a href="#">আমাদের সম্পর্কে</a></li>
+                        <li><a href="#">যোগাযোগ</a></li>
+                        <li><a href="#">শর্তাবলী</a></li>
+                        <li><a href="#">গোপনীয়তা নীতি</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>কাস্টমার সার্ভিস</h3>
+                    <ul>
+                        <li><a href="#">ট্র্যাক অর্ডার</a></li>
+                        <li><a href="#">রিটার্ন পলিসি</a></li>
+                        <li><a href="#">শিপিং ইনফো</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>যোগাযোগ</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> ঢাকা, বাংলাদেশ</p>
+                    <p><i class="fas fa-phone"></i> +880 1234-567890</p>
+                    <p><i class="fas fa-envelope"></i> info@hrshop.com</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; ২০২৪ HR Shop. সর্বস্বত্ব সংরক্ষিত।</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3>আপনার কার্ট</h3>
+            <button class="cart-close" onclick="toggleCart()">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <!-- Cart items will be dynamically loaded here -->
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>মোট:</span>
+                <span id="cartTotal">৳০</span>
+            </div>
+            <button class="cart-checkout" onclick="checkout()">চেকআউট</button>
+        </div>
+    </div>
+
+    <!-- Wishlist Sidebar -->
+    <div class="wishlist-sidebar" id="wishlistSidebar">
+        <div class="wishlist-header">
+            <h3>আপনার পছন্দের তালিকা</h3>
+            <button class="cart-close" onclick="toggleWishlist()">&times;</button>
+        </div>
+        <div class="wishlist-items" id="wishlistItems">
+            <!-- Wishlist items will be dynamically loaded here -->
+        </div>
+        <div class="wishlist-footer">
+            <button class="cart-checkout" onclick="addAllWishlistToCart()">সবগুলো কার্টে যোগ করুন</button>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="auth-modal" id="authModal">
+        <div class="auth-content">
+            <button class="auth-close" onclick="closeAuthModal()">&times;</button>
+            <h2 style="text-align: center; margin-bottom: 2rem;">অ্যাকাউন্ট লগইন/রেজিস্টার</h2>
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchAuthTab('login')">লগইন</button>
+                <button class="auth-tab" onclick="switchAuthTab('register')">রেজিস্টার</button>
+            </div>
+            
+            <!-- Login Form -->
+            <form class="auth-form active" id="loginForm" onsubmit="login(event)">
+                <div class="form-group">
+                    <label>ইমেইল</label>
+                    <input type="email" id="loginEmail" required placeholder="আপনার ইমেইল">
+                </div>
+                <div class="form-group">
+                    <label>পাসওয়ার্ড</label>
+                    <input type="password" id="loginPassword" required placeholder="আপনার পাসওয়ার্ড">
+                </div>
+                <button type="submit" class="auth-submit">লগইন করুন</button>
+            </form>
+            
+            <!-- Register Form -->
+            <form class="auth-form" id="registerForm" onsubmit="register(event)">
+                <div class="form-group">
+                    <label>নাম</label>
+                    <input type="text" id="registerName" required placeholder="আপনার নাম">
+                </div>
+                <div class="form-group">
+                    <label>ইমেইল</label>
+                    <input type="email" id="registerEmail" required placeholder="আপনার ইমেইল">
+                </div>
+                <div class="form-group">
+                    <label>পাসওয়ার্ড</label>
+                    <input type="password" id="registerPassword" required placeholder="নতুন পাসওয়ার্ড">
+                </div>
+                <div class="form-group">
+                    <label>ফোন নম্বর</label>
+                    <input type="tel" id="registerPhone" placeholder="আপনার ফোন নম্বর">
+                </div>
+                <button type="submit" class="auth-submit">রেজিস্টার করুন</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay" onclick="closeAllSidebars()"></div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Success!</span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
